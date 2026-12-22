@@ -6,4 +6,6 @@ import { markLine } from './src/lib/markLine.ts';
 export default defineConfig({
 	site: 'https://toddutterback.com',
 	markdown: { rehypePlugins: [markLine] },
+	// Functions don't run in `npm run dev`, so the pushup counter talks to the live one.
+	vite: { server: { proxy: { '/api': { target: 'https://toddutterback.com', changeOrigin: true } } } },
 });

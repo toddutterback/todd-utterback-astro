@@ -69,7 +69,7 @@ git push           # Cloudflare deploys main in a minute or two
 
 Check a deploy in the Cloudflare dashboard: Pages project → Deployments.
 
-**Pushup counter settings** are Cloudflare Pages environment variables: `PUSHUP_WEBHOOK_URL` and `PUSHUP_PASSCODE`. For local dev, copy `.env.example` to `.env`.
+**Pushup counter settings** are Cloudflare Pages environment variables: `PUSHUP_WEBHOOK_URL` and `PUSHUP_PASSCODE`. The Apps Script checks the same passcode, so change it in both places, then redeploy. Nothing is needed for local dev: `npm run dev` uses the live Function, so a set saved there is a real one.
 
 ## Where things live
 
@@ -89,5 +89,5 @@ Check a deploy in the Cloudflare dashboard: Pages project → Deployments.
 - **Words, not pictures.** The site used to paint a Seurat-style scene for every essay. It was about a painter, and it made posting harder. Now an essay needs one good sentence. The old version is in git, up to commit `b447cfa`.
 - **One color.** Yellow is only ever a background, never text, so it stays readable.
 - **One typeface, self-hosted.** Everything is set in Familjen Grotesk, which comes from an npm package, so nothing loads from Google.
-- **Pushups go to a Google Sheet.** The Function forwards each set to an Apps Script webhook, so the passcode and URL never reach the browser.
-- **The repo is public.** No secrets are committed; `.env` is ignored.
+- **Pushups go to a Google Sheet.** The Function checks the passcode and forwards each set to an Apps Script webhook. The page itself never contains the passcode or the URL.
+- **The repo is public.** No secrets are committed. Never put one in a `PUBLIC_` variable: Astro copies those into the page.

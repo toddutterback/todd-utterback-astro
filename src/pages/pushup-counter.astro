@@ -12,7 +12,7 @@ import Layout from '../layouts/Layout.astro';
 				Passcode required. This is meant to keep track of just my pushups.
 			</p>
 			<label class="label" for="passcode">Passcode</label>
-			<input id="passcode" class="input" inputmode="numeric" autocomplete="one-time-code" />
+			<input id="passcode" class="input" type="password" autocomplete="current-password" />
 			<div class="rowBtns authBtns">
 				<button id="unlock" class="btn primary" type="button">Unlock</button>
 				<button id="demo" class="btn" type="button">Try demo</button>
@@ -380,12 +380,7 @@ import Layout from '../layouts/Layout.astro';
 		return document.getElementById(id) as T;
 	}
 
-	const _env = import.meta.env as Record<string, string | undefined>;
-	const WEBHOOK_URL = _env['PUBLIC_PUSHUP_WEBHOOK_URL'] ?? '';
 	const API_URL = '/api/pushups';
-	const EXPECTED_PASSCODE = _env['PUBLIC_PUSHUP_PASSCODE'] ?? '1021';
-
-	const STORAGE_KEY = 'pushupCounterUnlocked';
 	const PASSCODE_KEY = 'pushupCounterPasscode';
 	const STYLE_KEY = 'pushupCounterStyle';
 	const COUNT_KEY = 'pushupCounterCurrentCount';
@@ -394,7 +389,7 @@ import Layout from '../layouts/Layout.astro';
 		locked: getEl('locked'),
 		unlocked: getEl('unlocked'),
 		passcode: getEl<HTMLInputElement>('passcode'),
-		unlock: getEl('unlock'),
+		unlock: getEl<HTMLButtonElement>('unlock'),
 		demo: getEl('demo'),
 		lock: getEl('lock'),
 		lockError: getEl('lockError'),
@@ -427,12 +422,22 @@ import Layout from '../layouts/Layout.astro';
 		navigator.vibrate?.(ms);
 	}
 
-	function isUnlocked(): boolean {
-		return localStorage.getItem(STORAGE_KEY) === '1';
+	function savedPasscode(): string {
+		return localStorage.getItem(PASSCODE_KEY) ?? '';
 	}
 
-	function getPasscode(): string {
-		return String(el.passcode.value || localStorage.getItem(PASSCODE_KEY) || '').trim();
+	/** The server decides whether the passcode is right; this page never knows. */
+	function callApi(body: Record<string, unknown>): Promise<Response> {
+		return fetch(API_URL, {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify(body),
+		});
+	}
+
+	async function errorFrom(res: Response): Promise<string> {
+		const data = (await res.json().catch(() => ({}))) as { error?: string };
+		return data.error ?? String(res.status);
 	}
 
 	function getStyle(): string {
@@ -461,7 +466,6 @@ import Layout from '../layouts/Layout.astro';
 	}
 
 	let demoMode = false;
-	let sessionPasscode = '';
 
 	function setDemoMode(next: boolean): void {
 		demoMode = Boolean(next);
@@ -472,8 +476,6 @@ import Layout from '../layouts/Layout.astro';
 	function lock(): void {
 		disableProximity({ quiet: true });
 		setDemoMode(false);
-		sessionPasscode = '';
-		localStorage.removeItem(STORAGE_KEY);
 		localStorage.removeItem(PASSCODE_KEY);
 		el.passcode.value = '';
 		showLocked();
@@ -481,21 +483,35 @@ import Layout from '../layouts/Layout.astro';
 		setStatus('');
 	}
 
-	function unlock(): void {
-		const entered = getPasscode();
+	async function unlock(): Promise<void> {
+		const entered = el.passcode.value.trim();
 		setError('');
 		setStatus('');
-		if (entered !== EXPECTED_PASSCODE) {
-			setError('Incorrect passcode.');
+		if (!entered) {
+			setError('Enter the passcode.');
 			return;
 		}
-		setDemoMode(false);
-		localStorage.setItem(STORAGE_KEY, '1');
-		localStorage.setItem(PASSCODE_KEY, entered);
-		sessionPasscode = entered;
-		el.passcode.value = '';
-		showUnlocked();
-		setError('');
+
+		el.unlock.disabled = true;
+		try {
+			const res = await callApi({ passcode: entered, check: true });
+			if (res.status === 401) {
+				setError('Incorrect passcode.');
+				return;
+			}
+			if (!res.ok) {
+				setError(`Couldn’t check the passcode (${await errorFrom(res)}).`);
+				return;
+			}
+			setDemoMode(false);
+			localStorage.setItem(PASSCODE_KEY, entered);
+			el.passcode.value = '';
+			showUnlocked();
+		} catch {
+			setError('Couldn’t check the passcode (network error).');
+		} finally {
+			el.unlock.disabled = false;
+		}
 	}
 
 	function enterDemo(): void {
@@ -541,24 +557,6 @@ import Layout from '../layouts/Layout.astro';
 
 	// --- Save to Google Sheet ---
 
-	// Image beacon used only in dev (CF functions don't run in Astro dev server).
-	function sendGetBeacon(url: string): Promise<void> {
-		return new Promise((resolve) => {
-			const img = new Image();
-			const done = (): void => resolve();
-			const timeout = setTimeout(done, 2500);
-			img.onload = () => {
-				clearTimeout(timeout);
-				done();
-			};
-			img.onerror = () => {
-				clearTimeout(timeout);
-				done();
-			};
-			img.src = url;
-		});
-	}
-
 	async function saveSet(): Promise<void> {
 		if (demoMode) {
 			setStatus('Demo mode. Saving is disabled.');
@@ -568,7 +566,7 @@ import Layout from '../layouts/Layout.astro';
 			setStatus('Nothing to save yet.');
 			return;
 		}
-		if (!isUnlocked()) {
+		if (!savedPasscode()) {
 			setStatus('Unlock to enable saving.');
 			return;
 		}
@@ -592,41 +590,26 @@ import Layout from '../layouts/Layout.astro';
 		el.save.disabled = true;
 
 		try {
-			const payload: Record<string, string> = {
+			const res = await callApi({
+				passcode: savedPasscode(),
 				date: recordedDate,
 				time: recordedTime,
-				count: String(savedCount),
+				count: savedCount,
 				style,
 				recordedAt,
-			};
-
-			if (import.meta.env.DEV) {
-				// Dev: CF function not available, call webhook directly via image beacon.
-				if (!WEBHOOK_URL) {
-					setStatus('No webhook configured (dev mode).');
-					return;
-				}
-				const url = new URL(WEBHOOK_URL);
-				Object.entries(payload).forEach(([k, v]) => url.searchParams.set(k, v));
-				url.searchParams.set('passcode', sessionPasscode || getPasscode());
-				url.searchParams.set('v', String(Date.now()));
-				await sendGetBeacon(url.toString());
-				logSet({ count: savedCount, style, time: recordedTime });
-				setStatus('Saved (dev: sent to webhook).');
-			} else {
-				const url = new URL(API_URL, window.location.origin);
-				Object.entries(payload).forEach(([k, v]) => url.searchParams.set(k, v));
-				url.searchParams.set('v', String(Date.now()));
-
-				const res = await fetch(url.toString());
-				if (!res.ok) {
-					const data = (await res.json().catch(() => ({}))) as { error?: string };
-					setStatus(`Save failed (${data.error ?? res.status}). Tap again to retry.`);
-					return;
-				}
-				logSet({ count: savedCount, style, time: recordedTime });
-				setStatus('Saved ✓');
+			});
+			if (res.status === 401) {
+				// The passcode changed since this phone unlocked. The count is kept.
+				lock();
+				setError('The passcode has changed. Unlock again to save your set.');
+				return;
 			}
+			if (!res.ok) {
+				setStatus(`Save failed (${await errorFrom(res)}). Tap again to retry.`);
+				return;
+			}
+			logSet({ count: savedCount, style, time: recordedTime });
+			setStatus('Saved ✓');
 
 			count = 0;
 			renderCount();
@@ -867,5 +850,5 @@ import Layout from '../layouts/Layout.astro';
 	count = isNaN(savedCount) || savedCount < 0 ? 0 : savedCount;
 	el.count.textContent = String(count);
 
-	if (isUnlocked()) showUnlocked();
+	if (savedPasscode()) showUnlocked();
 </script>
