@@ -1,0 +1,21 @@
+---
+import { formatDate, type Note } from '../lib/thoughts';
+
+type Props = { note: Note; date?: boolean };
+const { note, date = true } = Astro.props;
+const { Content } = await note.render();
+---
+
+<div class="note measure">
+	<Content />
+	{
+		date && (
+			<p class="when">
+				{note.data.draft && <span class="draft">Draft · </span>}
+				<a href={`/notes/${note.slug}`}>
+					<time datetime={note.data.publishedAt.toISOString().slice(0, 10)}>{formatDate(note.data.publishedAt)}</time>
+				</a>
+			</p>
+		)
+	}
+</div>

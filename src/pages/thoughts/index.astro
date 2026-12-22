@@ -1,22 +1,40 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import PaintedCards from '../../components/PaintedCards.astro';
-import { SITE } from '../../site';
-import { publishedThoughts, thoughtCard } from '../../lib/thoughts';
+import NoteBody from '../../components/NoteBody.astro';
+import { curl, everything, formatDate } from '../../lib/thoughts';
 
-const posts = await publishedThoughts();
+const all = await everything();
 ---
 
-<Layout title={`Thoughts — ${SITE.name}`} description="Notes and essays on engineering, leadership, and life.">
-	<h1>Thoughts</h1>
-	<p class="lede">Notes and essays — posted when there’s something worth saying.</p>
-
-	{posts.length === 0 ? <p class="muted">Nothing here yet.</p> : <PaintedCards items={posts.map(thoughtCard)} />}
+<Layout title="Thoughts">
+	<div class="wrap page">
+		<h1 class="line">Thoughts</h1>
+		<p class="quiet">Notes and essays — posted when there’s something worth saying.</p>
+		<ol class="index">
+			{
+				all.map((entry) => (
+					<li>
+						<time datetime={entry.data.publishedAt.toISOString().slice(0, 10)}>
+							{entry.collection === 'notes' ? (
+								<a href={`/notes/${entry.slug}`}>{formatDate(entry.data.publishedAt)}</a>
+							) : (
+								formatDate(entry.data.publishedAt)
+							)}
+							{entry.data.draft && <span class="draft"> · Draft</span>}
+						</time>
+						{entry.collection === 'notes' ? (
+							<NoteBody note={entry} date={false} />
+						) : (
+							<div>
+								<h2>
+									<a href={`/thoughts/${entry.slug}`}>{curl(entry.data.title)}</a>
+								</h2>
+								{entry.data.description && <p>{curl(entry.data.description)}</p>}
+							</div>
+						)}
+					</li>
+				))
+			}
+		</ol>
+	</div>
 </Layout>
-
-<style>
-	.lede {
-		margin-bottom: 0.5rem;
-		color: var(--muted);
-	}
-</style>

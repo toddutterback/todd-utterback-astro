@@ -1,0 +1,15 @@
+---
+import { PROJECTS } from '../lib/projects';
+const { as: Heading = 'h3' } = Astro.props as { as?: 'h2' | 'h3' };
+---
+
+<ul class="projects">
+	{
+		PROJECTS.map(({ href, title, desc }) => (
+			<li>
+				<Heading><a href={href}>{title}</a></Heading>
+				<p>{desc}</p>
+			</li>
+		))
+	}
+</ul>

@@ -1,6 +1,6 @@
 # toddutterback.com
 
-My personal site: essays ("thoughts"), an about page, and a few small tools. Every picture on it is painted in dots, after Georges Seurat.
+My personal site: essays, short notes, an about page, and a few small tools. The sentences are the pictures: each essay is introduced by its own best line, and the one color is highlighter yellow.
 
 ## At a glance
 
@@ -9,7 +9,7 @@ My personal site: essays ("thoughts"), an about page, and a few small tools. Eve
 | **Live at** | https://toddutterback.com |
 | **Runs on** | Cloudflare Pages (static site plus two small Functions) |
 | **Code** | github.com/toddutterback/todd-utterback-astro (public) |
-| **Built with** | Astro 5, TypeScript, `<canvas>` for the paintings |
+| **Built with** | Astro 5, TypeScript, one stylesheet |
 | **Data** | None stored here. Pushup sets go to a Google Sheet through an Apps Script webhook. |
 | **Deploys** | Automatically on every push to `main` |
 | **Status** | Live; I add essays now and then |
@@ -18,20 +18,45 @@ My personal site: essays ("thoughts"), an about page, and a few small tools. Eve
 
 | Page | What's there |
 |---|---|
-| `/` | Harbor painting, short intro, recent thoughts |
+| `/` | Short intro, recent essays and notes, projects |
 | `/about` | About me |
-| `/thoughts` | All essays as painted cards; each essay has its painting as a banner |
-| `/projects` | Projects as painted cards |
+| `/thoughts` | Every essay and note, newest first; each essay has its own page |
+| `/notes/<slug>` | One short note |
+| `/projects` | Projects |
 | `/projects/moon-wifi` | "Is my WiFi faster than the Moon's?" speed test |
 | `/projects/octathlon` | Fitness Octathlon scorer |
 | `/pushup-counter` | Pushup counter (passcode, or try the demo) |
+| `/og/<slug>.png` | Share cards for LinkedIn and elsewhere, made at build time |
 | `/api/health`, `/api/pushups` | Cloudflare Pages Functions |
 
 Unknown paths redirect home.
 
 ## Making a change
 
-**Add an essay:** create `src/content/thoughts/<slug>.md` with `title`, `description`, `publishedAt` and `draft: false` in the front matter. Then run `/paint-thought <slug>` in Claude Code to paint its picture. Until then it shows a generic seaside painting.
+**Add an essay:** create `src/content/thoughts/<slug>.md`:
+
+```md
+---
+title: The Efficiency Bargain
+description: What we're trading when we trade for speed
+line: "It didn't disappear. It moved."
+publishedAt: 2026-04-06
+---
+```
+
+`line` is the essay's best sentence, copied exactly from its text. It introduces the essay on the home page, is highlighted where it appears, and goes on the share card. If it doesn't match the text, the build stops and says so. Leave it out and the title is used instead.
+
+**Add a note:** create `src/content/notes/<slug>.md` with only a date. It's shown whole on the home page.
+
+```md
+---
+publishedAt: 2026-04-06
+---
+
+A sentence or two.
+```
+
+**Drafts:** add `draft: true` to either. Drafts show up in `npm run dev` with a "Draft" label and are left out of the live site.
 
 **Anything else:**
 
@@ -51,17 +76,18 @@ Check a deploy in the Cloudflare dashboard: Pages project → Deployments.
 | Thing | Location |
 |---|---|
 | Essays | `src/content/thoughts/*.md` |
-| Painting engine | `src/lib/pointillism.ts` |
-| One painting per essay, keyed by slug | `src/lib/paintings/thoughts.ts` |
-| Home page and theme paintings | `src/lib/paintings/heroes.ts` |
-| Artist themes | `src/lib/themes.ts` |
+| Notes | `src/content/notes/*.md` |
+| Colors, type, all shared styles | `src/styles/site.css` |
+| Projects list | `src/lib/projects.ts` |
+| Highlights the line in an essay | `src/lib/markLine.ts` |
+| Share card template | `src/pages/og/[card].png.ts` |
 | Pages Functions | `functions/api/` |
-| Claude Code skill | `.claude/skills/paint-thought/` |
 
 ## Decisions
 
 - **Astro, deployed as a static site.** Fast, cheap, nothing to keep running. The two Functions are the only server code.
-- **Paintings are drawn in code, not image files.** Each one is a small function that places dots on a canvas, so every essay gets its own picture without stock art.
-- **Seurat only, for now.** Themes after Signac, Pissarro, Monet and Childe Hassam are built but switched off. To turn one on, add its id to `ENABLED` in `src/lib/themes.ts`. With more than one enabled, a "Painted after" picker appears in the footer.
+- **Words, not pictures.** The site used to paint a Seurat-style scene for every essay. It was about a painter, and it made posting harder. Now an essay needs one good sentence. The old version is in git, up to commit `b447cfa`.
+- **One color.** Yellow is only ever a background, never text, so it stays readable.
+- **One typeface, self-hosted.** Everything is set in Familjen Grotesk, which comes from an npm package, so nothing loads from Google.
 - **Pushups go to a Google Sheet.** The Function forwards each set to an Apps Script webhook, so the passcode and URL never reach the browser.
 - **The repo is public.** No secrets are committed; `.env` is ignored.

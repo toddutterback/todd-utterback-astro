@@ -1,6 +1,7 @@
 ---
 title: The Efficiency Bargain
 description: What we're trading when we trade for speed
+line: "It didn't disappear. It moved."
 publishedAt: 2026-04-06
 draft: false
 ---

@@ -1,6 +1,7 @@
 ---
 title: Why this site
 description: A calm place to think in public.
+line: "But I've been missing the friction and refinement that comes from thinking in public."
 publishedAt: 2026-01-22
 draft: false
 ---

@@ -1,6 +1,7 @@
 ---
 title: The Official Engineering Leader of Utah Tech Week
 description: Participating in UTW from afar.
+line: "I learn best from action, big and small."
 publishedAt: 2026-01-28
 draft: false
 ---

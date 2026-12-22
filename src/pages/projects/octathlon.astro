@@ -1,13 +1,13 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { SITE } from '../../site';
 ---
 
 <Layout
-  title={`Fitness Octathlon — ${SITE.name}`}
+  title="Fitness Octathlon"
   description="Eight low-equipment events, one all-around fitness score — normalized for age, sex, and weight."
 >
-  <h1>Fitness Octathlon</h1>
+<div class="wrap page tool">
+  <h1 class="line">Fitness Octathlon</h1>
   <p>
     Eight events you can do almost anywhere with a jump rope and a bar to hang from.
     Each event is worth up to <strong>1,000 points</strong> at an Elite level (and more past it),
@@ -75,12 +75,24 @@ import { SITE } from '../../site';
       over time more than a ranking.
     </p>
   </section>
+</div>
 </Layout>
 
 <style>
+  .card,
+  .events {
+    font-family: var(--font);
+    line-height: 1.4;
+  }
+
+  .card-title,
+  .notes h2 {
+    font-family: var(--font);
+  }
+
   .card {
-    border: 1px solid var(--border);
-    border-radius: 16px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
     padding: 1rem 1.1rem;
     margin: 1.5rem 0;
   }
@@ -91,7 +103,7 @@ import { SITE } from '../../site';
   }
 
   .small {
-    font-size: 0.85rem;
+    font-size: 0.9375rem;
   }
 
   /* ── Profile ── */
@@ -105,8 +117,8 @@ import { SITE } from '../../site';
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    font-size: 0.85rem;
-    color: var(--muted);
+    font-size: 0.9375rem;
+    color: var(--quiet);
     min-width: 0;
   }
 
@@ -116,11 +128,11 @@ import { SITE } from '../../site';
   :global(.event select) {
     font: inherit;
     font-size: 16px;
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    color: var(--ink);
+    border: 1px solid var(--quiet);
+    border-radius: 3px;
     padding: 0.5rem 0.65rem;
-    background: white;
+    background: var(--ground);
     width: 100%;
     min-width: 0;
   }
@@ -133,8 +145,8 @@ import { SITE } from '../../site';
   }
 
   :global(.event) {
-    border: 1px solid var(--border);
-    border-radius: 14px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
     padding: 0.85rem 0.95rem;
     display: flex;
     flex-direction: column;
@@ -160,8 +172,8 @@ import { SITE } from '../../site';
   }
 
   :global(.event-rule) {
-    font-size: 0.8rem;
-    color: var(--muted);
+    font-size: 0.9375rem;
+    color: var(--quiet);
     line-height: 1.4;
     margin: 0;
     text-align: left;
@@ -178,14 +190,14 @@ import { SITE } from '../../site';
   }
 
   :global(.bench) {
-    font-size: 0.75rem;
-    color: var(--muted);
+    font-size: 0.9375rem;
+    color: var(--quiet);
     font-variant-numeric: tabular-nums;
   }
 
   :global(.event-bar) {
     height: 6px;
-    background: #efe5cc;
+    background: var(--rule);
     border-radius: 99px;
     overflow: hidden;
   }
@@ -195,13 +207,13 @@ import { SITE } from '../../site';
     height: 100%;
     width: 0;
     border-radius: 99px;
-    background: #262147;
+    background: var(--ink);
     transition: width 0.25s ease;
   }
 
   :global(.adjusted) {
-    font-size: 0.75rem;
-    color: var(--muted);
+    font-size: 0.9375rem;
+    color: var(--quiet);
     min-height: 1.1em;
   }
 
@@ -241,22 +253,13 @@ import { SITE } from '../../site';
   }
 
   .btn {
-    border: 1px solid var(--border);
-    background: white;
-    border-radius: 12px;
     padding: 0.5rem 0.9rem;
-    font-size: 15px;
-    cursor: pointer;
-    font-family: inherit;
-  }
-
-  .btn:hover {
-    opacity: 0.85;
+    font-size: 1rem;
   }
 
   .notes h2 {
     font-size: 1.15rem;
-    margin-top: 2rem;
+    margin: 2.5rem 0 0.5rem;
   }
 
   @media (max-width: 640px) {
@@ -474,23 +477,23 @@ import { SITE } from '../../site';
     const parts: string[] = [];
     for (const [lvl, label] of [[200, 'Baseline'], [600, 'Fit'], [1000, 'Elite']] as const) {
       const ring = EVENTS.map((_, i) => polar(i, (R * lvl) / 1000).join(',')).join(' ');
-      parts.push(`<polygon points="${ring}" fill="none" stroke="#e4d8bb" stroke-width="1"/>`);
+      parts.push(`<polygon points="${ring}" fill="none" stroke="var(--rule)" stroke-width="1"/>`);
       const [lx, ly] = polar(0, (R * lvl) / 1000);
-      parts.push(`<text x="${lx + 4}" y="${ly + 10}" font-size="8" fill="#8f89a8">${label}</text>`);
+      parts.push(`<text x="${lx + 4}" y="${ly + 10}" font-size="10" fill="var(--quiet)">${label}</text>`);
     }
     EVENTS.forEach((_, i) => {
       const [x, y] = polar(i, R);
-      parts.push(`<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="#efe5cc"/>`);
+      parts.push(`<line x1="${CX}" y1="${CY}" x2="${x}" y2="${y}" stroke="var(--rule)"/>`);
       const [tx, ty] = polar(i, R + 36);
-      parts.push(`<text x="${tx}" y="${ty + 4}" font-size="11" fill="#5f5a7a" text-anchor="middle">${SHORT[i]}</text>`);
+      parts.push(`<text x="${tx}" y="${ty + 4}" font-size="13" fill="var(--quiet)" text-anchor="middle">${SHORT[i]}</text>`);
     });
     if (points.some((p) => p != null)) {
       const shape = points.map((p, i) => polar(i, (R * Math.min(p ?? 0, 1200)) / 1000).join(',')).join(' ');
-      parts.push(`<polygon points="${shape}" fill="rgba(92,156,134,0.22)" stroke="#2f6f5e" stroke-width="2" stroke-linejoin="round"/>`);
+      parts.push(`<polygon points="${shape}" fill="var(--mark)" fill-opacity="0.55" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`);
       points.forEach((p, i) => {
         if (p == null) return;
         const [x, y] = polar(i, (R * Math.min(p, 1200)) / 1000);
-        parts.push(`<circle cx="${x}" cy="${y}" r="3" fill="#2f6f5e"/>`);
+        parts.push(`<circle cx="${x}" cy="${y}" r="3" fill="var(--ink)"/>`);
       });
     }
     svg.replaceChildren();

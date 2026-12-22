@@ -1,0 +1,15 @@
+---
+import { formatDate, curl, lineOf, type Essay } from '../lib/thoughts';
+
+type Props = { essay: Essay; as?: 'h2' | 'p' };
+const { essay, as: Line = 'h2' } = Astro.props;
+---
+
+<Line class="line"><a href={`/thoughts/${essay.slug}`}>{lineOf(essay)}</a></Line>
+<p class="from">
+	{essay.data.line && <cite>{curl(essay.data.title)}</cite>}
+	<span>
+		{essay.data.draft && <span class="draft">Draft · </span>}
+		<time datetime={essay.data.publishedAt.toISOString().slice(0, 10)}>{formatDate(essay.data.publishedAt)}</time>
+	</span>
+</p>

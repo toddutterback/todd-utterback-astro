@@ -1,6 +1,7 @@
 ---
 title: Trust is the process
 description: Small, consistent team ceremonies that build trust quickly
+line: "You have to keep making deposits."
 publishedAt: 2026-10-21
 draft: false
 ---

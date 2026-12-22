@@ -1,14 +1,14 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { SITE } from '../../site';
 ---
 
 <Layout
-  title={`Moon WiFi Speed Test — ${SITE.name}`}
+  title="Moon WiFi Speed Test"
   description="Is your home internet faster than NASA's lunar WiFi? Compare your speeds to the 622 Mbps laser link established on the moon in 2014."
 >
+<div class="wrap page tool">
   <p>Have you ever thought:</p>
-  <h1>Is my WiFi faster than the Moon's?</h1>
+  <h1 class="line">Is my WiFi faster than the Moon’s?</h1>
   <p>
     In 2014, NASA and MIT researchers demonstrated laser-based communication from the moon — achieving
     <strong>622 Mbps</strong> download and <strong>19.44 Mbps</strong> upload.
@@ -20,12 +20,10 @@ import { SITE } from '../../site';
   </p>
 
   <div class="space-card" id="spaceCard">
-    <canvas class="sky-layer" id="skyCanvas" aria-hidden="true"></canvas>
     <canvas class="beam-layer" id="beamCanvas" aria-hidden="true"></canvas>
     <div class="celestial" id="celestialView">
       <div class="body-wrap">
-        <!-- Earth and the Moon are painted in dots on the sky canvas, centered on these. -->
-        <div class="globe-wrap" id="earthWrap" role="img" aria-label="Earth"></div>
+        <div class="globe-wrap earth" id="earthWrap" role="img" aria-label="Earth"></div>
         <div class="body-meta">
           <strong>You</strong>
           <span class="body-speed" id="yourSpeedLine"></span>
@@ -37,7 +35,7 @@ import { SITE } from '../../site';
       </div>
 
       <div class="body-wrap">
-        <div class="globe-wrap" id="moonWrap" role="img" aria-label="The Moon"></div>
+        <div class="globe-wrap moon" id="moonWrap" role="img" aria-label="The Moon"></div>
         <div class="body-meta">
           <strong>The Moon</strong>
           <span class="body-speed">↓ 622 Mbps  ↑ 19.44 Mbps</span>
@@ -49,7 +47,7 @@ import { SITE } from '../../site';
     <!-- ── Speedometer (always visible) ── -->
     <div class="gauge-view" id="gaugeView">
       <div class="gauge-box">
-        <!-- The arc, needle and moon marker are dots on this canvas; the SVG on top holds the text. -->
+        <!-- The dial is drawn on this canvas; the SVG on top holds the text. -->
         <canvas class="gauge-dots" id="gaugeCanvas" aria-hidden="true"></canvas>
         <svg class="gauge-svg" viewBox="-40 -5 330 240" aria-hidden="true">
           <text id="gaugeNum" class="gauge-num" x="130" y="130" text-anchor="middle">0</text>
@@ -61,9 +59,7 @@ import { SITE } from '../../site';
 
       <!-- Timeline bar -->
       <div class="gauge-timeline">
-        <div class="gauge-timeline-fill" id="gaugeFill">
-          <span class="gauge-timeline-dot" aria-hidden="true"></span>
-        </div>
+        <div class="gauge-timeline-fill" id="gaugeFill"></div>
       </div>
     </div>
   </div>
@@ -135,39 +131,38 @@ import { SITE } from '../../site';
       Speed test via <a href="https://speed.cloudflare.com" target="_blank" rel="noopener">Cloudflare</a>
     </p>
   </div>
+</div>
 </Layout>
 
 <style>
-  /* ── Space card ── */
-  .space-card {
-    position: relative;
-    border-radius: 16px;
-    padding: 2rem 1.5rem 1.5rem;
-    margin: 1.75rem 0 1.5rem;
-    overflow: hidden;
-    /* Dotted frame, like the paintings elsewhere on the site */
-    border: 7px solid transparent;
-    background:
-      linear-gradient(var(--text), var(--text)) padding-box,
-      radial-gradient(circle, var(--blue) 1.1px, transparent 1.6px) 0 0 / 5px 5px border-box,
-      radial-gradient(circle, var(--lavender) 1.1px, transparent 1.6px) 2px 3px / 7px 6px border-box,
-      radial-gradient(circle, var(--sand) 1px, transparent 1.5px) 4px 1px / 10px 9px border-box,
-      var(--canvas) border-box;
-    box-shadow: 0 10px 30px -18px rgba(38, 33, 71, 0.55);
+  #controls,
+  #results {
+    font-family: var(--font);
+    line-height: 1.45;
   }
 
-  .sky-layer,
+  /* ── Space card ── */
+  .space-card {
+    /* Always night here, in either theme */
+    --night: #161614;
+    --light: #eceae3;
+    --dim: #a9a79f;
+    position: relative;
+    padding: 2rem 1.5rem 1.5rem;
+    margin: 1.75rem 0 1.5rem;
+    background: var(--night);
+    color: var(--light);
+    border: 1px solid var(--rule);
+    font-family: var(--font);
+    line-height: 1.4;
+  }
+
   .beam-layer {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    border-radius: 9px;
-  }
-
-  .beam-layer {
     pointer-events: none;
-    z-index: 1;
   }
 
   .celestial {
@@ -190,6 +185,28 @@ import { SITE } from '../../site';
   .globe-wrap {
     width: 76px;
     height: 76px;
+    border-radius: 50%;
+  }
+
+  .earth {
+    background: var(--light);
+  }
+
+  .moon {
+    background: var(--mark);
+  }
+
+  /* The winner throbs, smugly. */
+  .globe-wrap.gloat {
+    animation: gloat 0.9s ease-in-out 6;
+  }
+
+  @keyframes gloat {
+    50% { transform: scale(1.14); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .globe-wrap.gloat { animation: none; }
   }
 
   .body-meta {
@@ -198,23 +215,23 @@ import { SITE } from '../../site';
     align-items: center;
     gap: 0.15rem;
     text-align: center;
-    color: var(--paper);
+    color: var(--light);
     font-size: 0.9rem;
   }
 
   .body-meta strong {
-    font-family: var(--font-display);
+    font-family: var(--font);
   }
 
   .body-speed {
-    color: var(--mist);
-    font-size: 0.8rem;
+    color: var(--dim);
+    font-size: 0.9375rem;
     font-variant-numeric: tabular-nums;
   }
 
   .moon-sub {
-    color: var(--lavender);
-    font-size: 0.78rem;
+    color: var(--dim);
+    font-size: 0.9375rem;
   }
 
   /* ── Beam ── */
@@ -237,8 +254,8 @@ import { SITE } from '../../site';
 
   .distance {
     white-space: nowrap;
-    color: var(--lavender);
-    font-size: 0.75rem;
+    color: var(--dim);
+    font-size: 0.9375rem;
     letter-spacing: 0.02em;
   }
 
@@ -253,7 +270,7 @@ import { SITE } from '../../site';
   .status-text {
     margin: 0.5rem 0 0;
     font-size: 0.9rem;
-    color: var(--muted);
+    color: var(--quiet);
     min-height: 1.4em;
   }
 
@@ -272,8 +289,8 @@ import { SITE } from '../../site';
   }
 
   .metric-card {
-    border: 1px solid var(--border);
-    border-radius: 12px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
     padding: 1rem 1rem 1rem;
   }
 
@@ -290,20 +307,19 @@ import { SITE } from '../../site';
   }
 
   .metric-winner {
-    font-size: 0.82rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     padding: 0.15rem 0.5rem;
     border-radius: 999px;
   }
 
   .metric-winner.you-win {
-    background: var(--foam);
-    color: var(--sea-deep);
+    background: var(--mark);
+    color: var(--on-mark);
   }
 
   .metric-winner.moon-wins {
-    background: var(--sky);
-    color: var(--blue-deep);
+    border: 1px solid var(--quiet);
   }
 
   .bars {
@@ -319,39 +335,39 @@ import { SITE } from '../../site';
   }
 
   .bar-label {
-    font-size: 0.82rem;
-    color: var(--muted);
-    width: 36px;
+    font-size: 0.9375rem;
+    color: var(--quiet);
+    width: 3rem;
     flex-shrink: 0;
   }
 
   .bar-track {
     flex: 1;
     height: 10px;
-    background: var(--sky);
-    border-radius: 6px;
+    background: var(--rule);
+    border-radius: 3px;
     overflow: hidden;
     min-width: 0;
   }
 
   .bar {
     height: 100%;
-    border-radius: 6px;
+    border-radius: 3px;
     transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .bar-you {
-    background: var(--sea);
+    background: var(--mark);
   }
 
   .bar-moon {
-    background: var(--sand);
+    background: var(--quiet);
   }
 
   .bar-value {
-    font-size: 0.8rem;
-    color: var(--muted);
-    width: 70px;
+    font-size: 0.9375rem;
+    color: var(--quiet);
+    width: 5.5rem;
     text-align: right;
     flex-shrink: 0;
     font-variant-numeric: tabular-nums;
@@ -361,9 +377,8 @@ import { SITE } from '../../site';
   .verdict {
     margin: 1.5rem 0 1.25rem;
     padding: 1.25rem 1.25rem;
-    border-radius: 14px;
-    background: var(--paper);
-    border: 1px solid var(--border);
+    border-radius: 3px;
+    border: 1px solid var(--rule);
   }
 
   .verdict-text {
@@ -375,18 +390,9 @@ import { SITE } from '../../site';
   }
 
   .verdict.faster {
-    background: rgba(167, 207, 184, 0.25);
-    border-color: var(--foam);
-  }
-
-  .verdict.slower {
-    background: rgba(211, 230, 241, 0.5);
-    border-color: var(--mist);
-  }
-
-  .verdict.mixed {
-    background: rgba(227, 207, 159, 0.25);
-    border-color: var(--sand);
+    background: var(--mark);
+    border-color: var(--mark);
+    color: var(--on-mark);
   }
 
   .retry-wrap {
@@ -396,42 +402,15 @@ import { SITE } from '../../site';
 
   /* ── Source ── */
   .source-note {
-    font-size: 0.82rem;
-    color: var(--muted);
+    font-size: 0.9375rem;
+    color: var(--quiet);
     margin-top: 1rem;
     text-align: left;
   }
 
-  /* ── Buttons ── */
   .btn {
-    border: 1px solid var(--border);
-    background: var(--paper);
-    border-radius: 12px;
     padding: 0.65rem 1rem;
-    font-size: 16px;
-    cursor: pointer;
-    font-family: inherit;
-  }
-
-  .btn.primary {
-    background: var(--sea-deep);
-    color: var(--paper);
-    border-color: var(--sea-deep);
-    font-weight: 700;
-  }
-
-  .btn:hover {
-    opacity: 0.85;
-  }
-
-  .btn:active {
-    transform: translateY(1px);
-  }
-
-  .btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-    transform: none;
+    font-size: 1rem;
   }
 
   /* ── Gauge speedometer ── */
@@ -460,65 +439,39 @@ import { SITE } from '../../site';
   }
 
   .gauge-num {
-    font-family: var(--font-display);
-    font-variation-settings: 'SOFT' 100, 'WONK' 1;
+    font-family: var(--font);
     font-size: 52px;
     font-weight: 700;
-    fill: var(--paper);
+    fill: var(--light);
   }
 
   .gauge-small {
-    font-family: var(--font-body);
-    fill: var(--mist);
+    font-family: var(--font);
+    fill: var(--dim);
   }
 
-  /* Timeline: a dotted track that fills with sand-colored dots */
   .gauge-timeline {
     width: 65%;
     max-width: 190px;
-    height: 6px;
+    height: 3px;
     margin: 0.4rem auto 0;
-    position: relative;
-    background: radial-gradient(circle, rgba(169, 203, 226, 0.35) 1.4px, transparent 1.9px) 0 50% / 6px 6px repeat-x;
+    background: #3b3a36;
   }
 
   .gauge-timeline-fill {
-    position: absolute;
-    top: 0; left: 0;
     height: 100%;
     width: 0%;
-    background: radial-gradient(circle, var(--sand) 1.8px, transparent 2.3px) 0 50% / 6px 6px repeat-x;
-  }
-
-  .gauge-timeline-dot {
-    position: absolute;
-    right: -5px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 9px; height: 9px;
-    border-radius: 50%;
-    background: var(--paper);
-    box-shadow: 4px -3px 0 -2px var(--sand), -3px 4px 0 -2px var(--coral);
-    display: block;
+    background: var(--light);
   }
 
   @keyframes gaugeProgress {
     from { width: 0%; }
     to   { width: 100%; }
   }
-
-
-	/* In the paint themes, a gilded frame instead of a dotted one */
-	:global(:root[data-medium='paint']) .space-card {
-		background:
-			linear-gradient(var(--text), var(--text)) padding-box,
-			var(--gilt) border-box;
-	}
 </style>
 
 <script>
-  import { paintInDots } from '../../lib/pointillism';
-  import { dotGauge, laserBeam, nightSky } from '../../lib/moonWifiDots';
+  import { laserBeam, speedDial } from '../../lib/moonWifi';
 
   const MOON_DL = 622;   // Mbps, Moon → Earth
   const MOON_UL = 19.44; // Mbps, Earth → Moon
@@ -540,24 +493,11 @@ import { SITE } from '../../site';
   const earthWrap     = $('earthWrap');
   const moonWrap      = $('moonWrap');
 
-  // ── Dots ──────────────────────────────────────────────────────────
-
-  const skyCanvas = $('skyCanvas') as HTMLCanvasElement;
-  const sky   = paintInDots(skyCanvas, nightSky(skyCanvas, earthWrap, moonWrap), {
-    radius: 40,
-    ground: () => getComputedStyle(document.documentElement).getPropertyValue('--text').trim(),
-  });
   const beam  = laserBeam($('beamCanvas') as HTMLCanvasElement, earthWrap, moonWrap);
-  const gauge = dotGauge($('gaugeCanvas') as HTMLCanvasElement);
+  const gauge = speedDial($('gaugeCanvas') as HTMLCanvasElement);
 
-  const MOON_TEXT    = 'var(--lavender)';
-  const BEATING_TEXT = 'var(--foam)';
-
-  function centerIn(el: HTMLElement) {
-    const c = skyCanvas.getBoundingClientRect();
-    const r = el.getBoundingClientRect();
-    return { x: r.left - c.left + r.width / 2, y: r.top - c.top + r.height / 2 };
-  }
+  const MOON_TEXT    = 'var(--dim)';
+  const BEATING_TEXT = 'var(--mark)';
 
   function setStatus(msg: string) { statusText.textContent = msg; }
 
@@ -579,7 +519,7 @@ import { SITE } from '../../site';
     gaugeCurrent += (gaugeTarget - gaugeCurrent) * 0.09;
     applyGauge(gaugeCurrent);
 
-    // Live moon comparison — tick and label turn green when beating the moon
+    // Live moon comparison — tick and label turn yellow when beating the moon
     if (gaugeCurrent > 0.5) {
       const moonSpd = currentPhase === 'download' ? MOON_DL : MOON_UL;
       const beating = gaugeCurrent > moonSpd;
@@ -742,49 +682,42 @@ import { SITE } from '../../site';
       msg = `You beat the moon on both download and upload. That's genuinely rare. ` +
             `Your download is ${(dlMbps / MOON_DL).toFixed(1)}× the speed of NASA's lunar laser. ` +
             `The moon is not embarrassed — but it should be.`;
-      triggerCelebration();
+      gloat(earthWrap);
     } else if (dlWins && !ulWins) {
       cls = 'faster';
       msg = `Your downloads are faster than the moon's laser. Seriously. ` +
             `But the moon can receive data ${(MOON_UL / ulMbps).toFixed(1)}× faster than you can send it. ` +
             `You win on download. The moon wins on upload.`;
-      triggerCelebration();
+      gloat(earthWrap);
     } else if (!dlWins && ulWins) {
       cls = 'mixed';
       msg = `You upload ${(ulMbps / MOON_UL).toFixed(1)}× faster than NASA can beam data to the moon. ` +
             `But the moon's download laser runs at 622 Mbps — ` +
             `${(MOON_DL / dlMbps).toFixed(1)}× faster than your connection delivers. ` +
             `Partial victory. The moon still wins on download.`;
-      triggerMoonGloat();
+      gloat(moonWrap);
     } else {
       cls = 'slower';
       msg = `The moon has better internet than you. The actual moon. In space. ` +
             `240,000 miles away. Its download is ${(MOON_DL / dlMbps).toFixed(1)}× yours, ` +
             `and even its upload is ${(MOON_UL / ulMbps).toFixed(1)}× faster. ` +
             `Maybe it's time to call your ISP.`;
-      triggerMoonGloat();
+      gloat(moonWrap);
     }
 
     verdictEl.className = `verdict ${cls}`;
     textEl.textContent  = msg;
   }
 
-  // Beating the moon sends a burst through Earth's dots, a few times over.
-  function triggerCelebration() {
-    const e = centerIn(earthWrap);
-    for (let i = 0; i < 4; i++) setTimeout(() => sky?.poke(e.x, e.y, 130, 16), i * 260);
+  function gloat(winner: HTMLElement) {
+    stopGloating();
+    void winner.offsetWidth; // restart the animation on a second run
+    winner.classList.add('gloat');
   }
 
-  // Losing makes the moon throb smugly for a while.
-  let gloat = 0;
-  function triggerMoonGloat() {
-    clearInterval(gloat);
-    let beats = 0;
-    gloat = window.setInterval(() => {
-      const m = centerIn(moonWrap);
-      sky?.poke(m.x, m.y, 60, 3.5);
-      if (++beats >= 6) clearInterval(gloat);
-    }, 900);
+  function stopGloating() {
+    earthWrap.classList.remove('gloat');
+    moonWrap.classList.remove('gloat');
   }
 
   // ── Run ────────────────────────────────────────────────────────────
@@ -792,7 +725,7 @@ import { SITE } from '../../site';
   async function runTest() {
     startBtn.disabled = true;
     resultsEl.hidden  = true;
-    clearInterval(gloat);
+    stopGloating();
 
     try {
       startGauge('download');

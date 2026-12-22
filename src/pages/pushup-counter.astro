@@ -1,10 +1,10 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { SITE } from '../site';
 ---
 
-<Layout title={`Pushup Counter — ${SITE.name}`} description="A phone-first pushup set counter with Sheets logging.">
-	<h1>Pushup Counter</h1>
+<Layout title="Pushup Counter" description="A phone-first pushup set counter with Sheets logging.">
+<div class="wrap page tool">
+	<h1 class="line">Pushup Counter</h1>
 
 	<div class="card">
 		<div id="locked">
@@ -136,12 +136,15 @@ import { SITE } from '../site';
 			<button id="lock" class="btn" type="button">Lock</button>
 		</div>
 	</div>
+</div>
 </Layout>
 
 <style>
 	.card {
-		border: 1px solid var(--border);
-		border-radius: 14px;
+		font-family: var(--font);
+		line-height: 1.45;
+		border: 1px solid var(--rule);
+		border-radius: 3px;
 		padding: 1rem;
 		margin: 1rem 0 2rem;
 	}
@@ -156,8 +159,8 @@ import { SITE } from '../site';
 
 	.segmented {
 		display: inline-flex;
-		border: 1px solid var(--border);
-		border-radius: 12px;
+		border: 1px solid var(--rule);
+		border-radius: 3px;
 		overflow: hidden;
 		margin: 0;
 		padding: 0;
@@ -168,7 +171,7 @@ import { SITE } from '../site';
 		font-size: 15px;
 		cursor: pointer;
 		user-select: none;
-		border-right: 1px solid var(--border);
+		border-right: 1px solid var(--rule);
 	}
 
 	.seg:last-child {
@@ -186,14 +189,18 @@ import { SITE } from '../site';
 		align-items: center;
 		justify-content: center;
 		padding: 0.55rem 0.75rem;
-		background: white;
-		color: var(--muted);
+		background: var(--ground);
+		color: var(--quiet);
+	}
+
+	.seg input:focus-visible + span {
+		outline: 3px solid var(--ink);
+		outline-offset: -3px;
 	}
 
 	.seg input:checked + span {
-		background: #262147;
-		color: white;
-		border-right-color: #262147;
+		background: var(--mark);
+		color: var(--on-mark);
 	}
 
 	.stack {
@@ -229,14 +236,14 @@ import { SITE } from '../site';
 	}
 
 	.divider {
-		border-top: 1px solid var(--border);
+		border-top: 1px solid var(--rule);
 		margin: 1rem 0;
 	}
 
 	.label {
 		display: block;
 		margin: 0.75rem 0 0.25rem;
-		color: var(--muted);
+		color: var(--quiet);
 		font-size: 0.95rem;
 	}
 
@@ -254,7 +261,7 @@ import { SITE } from '../site';
 	}
 
 	.rangeIcon {
-		color: var(--muted);
+		color: var(--quiet);
 		font-size: 13px;
 		line-height: 1;
 		user-select: none;
@@ -265,24 +272,12 @@ import { SITE } from '../site';
 		width: 100%;
 		max-width: 320px;
 		padding: 0.7rem 0.75rem;
-		border-radius: 10px;
-		border: 1px solid var(--border);
-		font-size: 16px;
+		font-size: 1rem;
 	}
 
 	.btn {
-		border: 1px solid var(--border);
-		background: white;
-		border-radius: 12px;
 		padding: 0.6rem 0.85rem;
-		font-size: 16px;
-		cursor: pointer;
-	}
-
-	.btn.primary {
-		background: #262147;
-		color: white;
-		border-color: #262147;
+		font-size: 1rem;
 	}
 
 	.btn.big {
@@ -292,15 +287,6 @@ import { SITE } from '../site';
 
 	.btn:active {
 		transform: translateY(1px);
-	}
-
-	.btn:disabled {
-		opacity: 0.55;
-		cursor: not-allowed;
-	}
-
-	.btn:disabled:active {
-		transform: none;
 	}
 
 	.small {
@@ -317,7 +303,8 @@ import { SITE } from '../site';
 	}
 
 	.error {
-		color: #b91c1c;
+		color: var(--ink);
+		font-weight: 600;
 		margin-top: 0.5rem;
 	}
 
@@ -334,7 +321,7 @@ import { SITE } from '../site';
 		gap: 0.4rem;
 		align-items: baseline;
 		font-size: 0.9rem;
-		color: var(--muted);
+		color: var(--quiet);
 	}
 
 	.proxPreviewWrap {
@@ -346,8 +333,8 @@ import { SITE } from '../site';
 	}
 
 	.proxPreview {
-		border-radius: 8px;
-		border: 1px solid var(--border);
+		border-radius: 3px;
+		border: 1px solid var(--rule);
 		background: #111;
 		width: 128px;
 		height: 96px;

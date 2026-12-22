@@ -1,431 +1,89 @@
 ---
+import '@fontsource-variable/familjen-grotesk/index.css';
+import '@fontsource-variable/familjen-grotesk/wght-italic.css';
+import '../styles/site.css';
 import { SITE } from '../site';
-import DotBand from '../components/DotBand.astro';
-import ThemePicker from '../components/ThemePicker.astro';
-import { DEFAULT_THEME, MEDIA, THEME_STORAGE_KEY, themeById, themeCss } from '../lib/themes';
 
 type Props = {
 	title?: string;
 	description?: string;
+	/** Share card path, made in src/pages/og. */
+	card?: string;
+	type?: 'website' | 'article';
+	publishedAt?: Date;
+	skipTo?: { id: string; label: string };
 };
 
-const { title = SITE.title, description = SITE.description } = Astro.props;
-const siteName = SITE.name;
+const {
+	title,
+	description = SITE.description,
+	card = '/og/site.png',
+	type = 'website',
+	publishedAt,
+	skipTo = { id: 'main', label: 'Skip to the content' },
+} = Astro.props;
 
 const NAV = [
-	{ href: '/projects', label: 'Projects' },
 	{ href: '/thoughts', label: 'Thoughts' },
+	{ href: '/projects', label: 'Projects' },
 	{ href: '/about', label: 'About' },
+	{ href: SITE.linkedin, label: 'LinkedIn' },
 ];
-const path = Astro.url.pathname;
-const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
-const defaultTheme = themeById(DEFAULT_THEME);
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isHome = path === '/';
+const Name = isHome ? 'h1' : 'p';
+const url = new URL(path, Astro.site);
 ---
 
 <!doctype html>
-<html lang="en" data-theme={defaultTheme.id} data-medium={defaultTheme.medium}>
+<html lang="en">
 	<head>
-		<!-- Apply the visitor's saved theme before anything paints, so there's no flash of Seurat. -->
-		<script is:inline define:vars={{ key: THEME_STORAGE_KEY, media: MEDIA }}>
-			try {
-				const saved = localStorage.getItem(key);
-				if (saved && media[saved]) {
-					document.documentElement.dataset.theme = saved;
-					document.documentElement.dataset.medium = media[saved];
-				}
-			} catch {}
-		</script>
-		<style is:inline set:html={themeCss()}></style>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>{title ? `${title} — ${SITE.name}` : SITE.title}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={url} />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
 		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 		<meta name="generator" content={Astro.generator} />
-		<meta name="theme-color" content="#f7efdb" />
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link
-			rel="stylesheet"
-			href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..800,0..100,0..1;1,9..144,300..800,0..100,0..1&family=Nunito:ital,wght@0,400..800;1,400..700&display=swap"
-		/>
-		<title>{title}</title>
-		<meta name="description" content={description} />
+		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
+		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131311" />
+		<meta property="og:site_name" content={SITE.name} />
+		<meta property="og:title" content={title ?? SITE.title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:type" content={type} />
+		<meta property="og:url" content={url} />
+		<meta property="og:image" content={new URL(card, Astro.site)} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta name="twitter:card" content="summary_large_image" />
+		{publishedAt && <meta property="article:published_time" content={publishedAt.toISOString()} />}
 	</head>
 	<body>
-		<div class="page">
-			<DotBand seed={7} height={14} />
-			<header class="header">
-				<nav class="nav" aria-label="Primary">
-					<a class="brand" href="/">
-						<span class="brand-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-						{siteName}
-					</a>
-					<div class="links">
-						{
-							NAV.map((item) => (
-								<a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
-									{item.label}
+		<a class="skip" href={`#${skipTo.id}`}>{skipTo.label}</a>
+		<header class="masthead">
+			<Name class="name"><a href="/" aria-current={isHome ? 'page' : undefined}>{SITE.name}</a></Name>
+			<nav aria-label="Site">
+				<ul>
+					{
+						NAV.map(({ href, label }) => (
+							<li>
+								<a href={href} aria-current={path === href ? 'page' : undefined}>
+									{label}
 								</a>
-							))
-						}
-					</div>
-				</nav>
-			</header>
-			<main class="main">
-				<slot />
-			</main>
-			<footer class="footer">
-				<ThemePicker />
-				<p class="muted">© {new Date().getFullYear()} {siteName} · <span id="tagline">{defaultTheme.tagline}</span></p>
-				<DotBand seed={42} height={10} />
-			</footer>
-		</div>
+							</li>
+						))
+					}
+				</ul>
+			</nav>
+		</header>
+		<main id="main">
+			<slot />
+		</main>
+		<footer class="colophon">
+			<span>© {new Date().getFullYear()} {SITE.name}</span>
+			<span><a href="/thoughts">All thoughts</a> · <a href={SITE.linkedin}>LinkedIn</a></span>
+		</footer>
 	</body>
 </html>
-
-<style>
-	:global(:root) {
-		color-scheme: light;
-
-		/* Colors come from the active theme; see src/lib/themes.ts. */
-		--bg: var(--canvas);
-		/* A gilded museum frame, for the paint themes */
-		--gilt: linear-gradient(135deg, #b8893f 0%, #f1d68f 22%, #c99a4a 45%, #f6e2a8 62%, #a77a34 85%, #e7c77b 100%);
-
-		--font-display: 'Fraunces', ui-serif, Georgia, serif;
-		--font-body: 'Nunito', ui-rounded, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-			'Segoe UI', Roboto, Helvetica, Arial, 'Apple Color Emoji', 'Segoe UI Emoji';
-
-		--max: 760px;
-	}
-
-	:global(*),
-	:global(*::before),
-	:global(*::after) {
-		box-sizing: border-box;
-	}
-
-	:global(html, body) {
-		margin: 0;
-		padding: 0;
-		color: var(--text);
-		font-family: var(--font-body);
-		font-size: 17px;
-		line-height: 1.7;
-		text-rendering: optimizeLegibility;
-		-webkit-font-smoothing: antialiased;
-		-moz-osx-font-smoothing: grayscale;
-	}
-
-	:global(body) {
-		overflow-x: hidden;
-		/* A faint multicolor stipple: four dot grids at prime-ish sizes so they never quite line up. */
-		background-color: var(--canvas);
-		background-image:
-			radial-gradient(circle, rgba(58, 111, 181, 0.13) 0.9px, transparent 1.5px),
-			radial-gradient(circle, rgba(240, 138, 60, 0.13) 0.9px, transparent 1.5px),
-			radial-gradient(circle, rgba(123, 94, 167, 0.11) 0.9px, transparent 1.5px),
-			radial-gradient(circle, rgba(79, 154, 90, 0.11) 0.9px, transparent 1.5px);
-		background-size:
-			13px 13px,
-			17px 17px,
-			23px 23px,
-			29px 29px;
-		background-position:
-			0 0,
-			5px 9px,
-			11px 3px,
-			7px 15px;
-	}
-
-	:global(::selection) {
-		background: var(--foam);
-		color: var(--text);
-	}
-
-	:global(a) {
-		color: inherit;
-		text-underline-offset: 3px;
-	}
-
-	:global(:focus-visible) {
-		outline: 2px dotted var(--blue);
-		outline-offset: 3px;
-		border-radius: 4px;
-	}
-
-	:global(h1, h2, h3) {
-		font-family: var(--font-display);
-		font-variation-settings:
-			'SOFT' 100,
-			'WONK' 1;
-		font-weight: 650;
-		letter-spacing: -0.01em;
-		line-height: 1.15;
-		margin: 0 0 0.75rem;
-	}
-
-	:global(h1) {
-		font-size: clamp(2rem, 6vw, 2.75rem);
-	}
-
-	/* A little row of paint dabs under every page title. */
-	.main :global(h1::after) {
-		content: '';
-		display: block;
-		width: 58px;
-		height: 8px;
-		margin-top: 0.55rem;
-		background:
-			radial-gradient(circle at 4px 4px, var(--sea) 3.5px, transparent 4px) 0 0 / 12px 8px no-repeat,
-			radial-gradient(circle at 4px 4px, var(--mist) 3.5px, transparent 4px) 12px 0 / 12px 8px no-repeat,
-			radial-gradient(circle at 4px 4px, var(--foam) 3.5px, transparent 4px) 24px 0 / 12px 8px no-repeat,
-			radial-gradient(circle at 4px 4px, var(--blue) 3.5px, transparent 4px) 36px 0 / 12px 8px no-repeat,
-			radial-gradient(circle at 4px 4px, var(--sand) 3.5px, transparent 4px) 48px 0 / 12px 8px no-repeat;
-	}
-
-	:global(h2) {
-		font-size: 1.45rem;
-	}
-
-	:global(p) {
-		margin: 0 0 1rem;
-		text-align: justify;
-		hyphens: auto;
-		overflow-wrap: anywhere;
-	}
-
-	:global(img) {
-		max-width: 100%;
-		height: auto;
-		display: block;
-	}
-
-	:global(code) {
-		font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
-			monospace;
-		font-size: 0.9em;
-		background: rgba(211, 230, 241, 0.7);
-		padding: 0.1em 0.3em;
-		border-radius: 5px;
-	}
-
-	/* Plain text links get a dotted underline that marches on hover. */
-	.main :global(a:not([class])) {
-		--dot: var(--sea);
-		text-decoration: none;
-		background-image: radial-gradient(circle, var(--dot) 0.9px, transparent 1.3px);
-		background-size: 4px 3px;
-		background-repeat: repeat-x;
-		background-position: 0 100%;
-		padding-bottom: 3px;
-		transition: color 0.2s ease;
-	}
-
-	.main :global(a:not([class]):hover) {
-		--dot: var(--blue);
-		color: var(--blue-deep);
-		animation: march 0.5s linear infinite;
-	}
-
-	@keyframes march {
-		to {
-			background-position: 4px 100%;
-		}
-	}
-
-	.page {
-		min-height: 100vh;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.nav {
-		max-width: var(--max);
-		margin: 0 auto;
-		padding: 1.1rem max(1rem, env(safe-area-inset-right)) 1rem max(1rem, env(safe-area-inset-left));
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		flex-wrap: wrap;
-		gap: 0.5rem 1rem;
-	}
-
-	.brand {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.55rem;
-		text-decoration: none;
-		font-family: var(--font-display);
-		font-style: italic;
-		font-variation-settings:
-			'SOFT' 100,
-			'WONK' 1;
-		font-weight: 700;
-		font-size: 1.2rem;
-	}
-
-	.brand-dots {
-		position: relative;
-		width: 22px;
-		height: 22px;
-		flex: none;
-	}
-
-	.brand-dots i {
-		position: absolute;
-		border-radius: 50%;
-		transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-	}
-
-	.brand-dots i:nth-child(1) {
-		width: 12px;
-		height: 12px;
-		left: 0;
-		top: 2px;
-		background: var(--sea);
-	}
-
-	.brand-dots i:nth-child(2) {
-		width: 10px;
-		height: 10px;
-		left: 11px;
-		top: 0;
-		background: var(--mist);
-		mix-blend-mode: multiply;
-	}
-
-	.brand-dots i:nth-child(3) {
-		width: 9px;
-		height: 9px;
-		left: 8px;
-		top: 12px;
-		background: var(--sand);
-		mix-blend-mode: multiply;
-	}
-
-	.brand:hover .brand-dots i:nth-child(1) {
-		transform: translate(-3px, -2px);
-	}
-
-	.brand:hover .brand-dots i:nth-child(2) {
-		transform: translate(4px, -3px);
-	}
-
-	.brand:hover .brand-dots i:nth-child(3) {
-		transform: translate(1px, 4px);
-	}
-
-	.links {
-		display: flex;
-		gap: 0.35rem;
-	}
-
-	.links a {
-		--hue: var(--sea-deep);
-		text-decoration: none;
-		font-weight: 700;
-		color: var(--muted);
-		padding: 0.3rem 0.8rem;
-		border-radius: 999px;
-		transition:
-			color 0.2s ease,
-			background-color 0.2s ease,
-			transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-	}
-
-	.links a:nth-child(2) {
-		--hue: var(--blue-deep);
-	}
-
-	.links a:nth-child(3) {
-		--hue: var(--lavender-deep);
-	}
-
-	.links a:hover,
-	.links a[aria-current='page'] {
-		color: var(--paper);
-		background-color: var(--hue);
-		background-image: radial-gradient(circle, rgba(255, 250, 240, 0.25) 0.7px, transparent 1.2px);
-		background-size: 4px 4px;
-	}
-
-	.links a:hover {
-		transform: rotate(-3deg) scale(1.05);
-	}
-
-	.main {
-		max-width: var(--max);
-		margin: 0 auto;
-		padding: 2rem max(1rem, env(safe-area-inset-right)) 2.5rem max(1rem, env(safe-area-inset-left));
-		width: 100%;
-		flex: 1;
-	}
-
-	@media (max-width: 640px) {
-		.main {
-			max-width: 100%;
-			padding: 1.5rem max(1rem, env(safe-area-inset-right)) 2rem max(1rem, env(safe-area-inset-left));
-		}
-	}
-
-	.footer p {
-		max-width: var(--max);
-		margin: 0 auto;
-		padding: 1.25rem max(1rem, env(safe-area-inset-right)) 1rem max(1rem, env(safe-area-inset-left));
-		font-size: 0.9rem;
-		text-align: center;
-	}
-
-	:global(.muted) {
-		color: var(--muted);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.main :global(a:not([class]):hover) {
-			animation: none;
-		}
-	}
-
-	/* ── Paint medium (Pissarro, Monet, Hassam): brushes and canvas instead of dots ── */
-
-	/* A faint canvas weave in place of the dot grid */
-	:global(:root[data-medium='paint'] body) {
-		background-image:
-			repeating-linear-gradient(0deg, rgba(60, 45, 30, 0.035) 0 1px, transparent 1px 4px),
-			repeating-linear-gradient(90deg, rgba(60, 45, 30, 0.03) 0 1px, transparent 1px 4px);
-		background-size: auto;
-		background-position: 0 0;
-	}
-
-	/* A single painted swash under each page title */
-	:global(:root[data-medium='paint']) .main :global(h1::after) {
-		width: 96px;
-		height: 9px;
-		margin-top: 0.6rem;
-		border-radius: 60% 40% 55% 45% / 70% 50% 60% 40%;
-		background: linear-gradient(90deg, var(--sea) 0%, var(--coral) 55%, var(--sand) 100%);
-		transform: rotate(-1.5deg);
-		opacity: 0.9;
-	}
-
-	/* Links: a wavy brushed underline instead of marching dots */
-	:global(:root[data-medium='paint']) .main :global(a:not([class])) {
-		background-image: none;
-		padding-bottom: 0;
-		text-decoration: underline wavy var(--sea);
-		text-decoration-thickness: 1.5px;
-		text-underline-offset: 4px;
-	}
-
-	:global(:root[data-medium='paint']) .main :global(a:not([class]):hover) {
-		animation: none;
-		text-decoration-color: var(--coral);
-	}
-
-	:global(:root[data-medium='paint']) .links a:hover,
-	:global(:root[data-medium='paint']) .links a[aria-current='page'] {
-		background-image: none;
-	}
-</style>

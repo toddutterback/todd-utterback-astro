@@ -1,0 +1,18 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import NoteBody from '../../components/NoteBody.astro';
+import { formatDate, notes, noteText } from '../../lib/thoughts';
+
+export async function getStaticPaths() {
+	return (await notes()).map((note) => ({ params: { slug: note.slug }, props: { note } }));
+}
+
+const { note } = Astro.props;
+---
+
+<Layout title={`Note, ${formatDate(note.data.publishedAt)}`} description={noteText(note)} type="article" publishedAt={note.data.publishedAt}>
+	<article class="wrap page">
+		<h1 class="kicker">Note</h1>
+		<NoteBody note={note} />
+	</article>
+</Layout>

@@ -1,6 +1,7 @@
 ---
 title: The Golden Mean
 description: Vice <--> Virtue <--> Vice
+line: "We tend to forget the vice past the virtue."
 publishedAt: 2026-01-23
 draft: false
 ---

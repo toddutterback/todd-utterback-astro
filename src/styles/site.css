@@ -1,0 +1,608 @@
+/* The sentences are the pictures.
+   Three type sizes (line, mid, body) plus one small. One color: the highlighter. */
+
+:root {
+	--ground: #ffffff;
+	--ink: #161614;
+	--quiet: #5b5a55;
+	--rule: #dddcd6;
+	--mark: #f4c430;        /* the one color */
+	--on-mark: #161614;     /* text on the color, in both themes */
+	--mark-soft: #fbe9a6;   /* the same yellow, thinned, for the line in place */
+
+	--gutter: clamp(1.25rem, 7vw, 8.5rem);
+	--font: "Familjen Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+
+	--size-line: clamp(2.125rem, 1.15rem + 4.3vw, 4.5rem);
+	--size-mid: 1.4375rem;
+	--size-body: 1.25rem;
+	--size-small: 1.125rem;
+
+	color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root {
+		--ground: #131311;
+		--ink: #eceae3;
+		--quiet: #a9a79f;
+		--rule: #34332f;
+		--mark-soft: #4d3f0c;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html {
+	-webkit-text-size-adjust: 100%;
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	* {
+		transition: none !important;
+	}
+}
+
+body {
+	margin: 0;
+	background: var(--ground);
+	color: var(--ink);
+	font-family: var(--font);
+	font-size: var(--size-body);
+	line-height: 1.55;
+	font-optical-sizing: auto;
+	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
+}
+
+p,
+h1,
+h2,
+h3,
+ul,
+ol {
+	margin: 0;
+}
+
+a {
+	color: inherit;
+	text-decoration-thickness: 0.08em;
+	text-underline-offset: 0.18em;
+}
+
+a:hover {
+	text-decoration-thickness: 0.16em;
+}
+
+:focus-visible {
+	outline: 3px solid var(--ink);
+	outline-offset: 4px;
+	border-radius: 1px;
+}
+
+.band :focus-visible {
+	outline-color: var(--on-mark);
+}
+
+.skip {
+	position: absolute;
+	left: var(--gutter);
+	top: -4rem;
+	background: var(--ink);
+	color: var(--ground);
+	padding: 0.4rem 0.8rem;
+	font-family: var(--font);
+	font-size: var(--size-small);
+}
+
+.skip:focus {
+	top: 0.5rem;
+}
+
+/* ---------- Masthead ---------- */
+
+.masthead {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.25rem 2rem;
+	padding: 1.75rem var(--gutter) 1.5rem;
+	font-family: var(--font);
+	font-size: var(--size-small);
+}
+
+.masthead .name {
+	font-size: inherit;
+	font-weight: 700;
+	letter-spacing: -0.005em;
+}
+
+.masthead .name a {
+	text-decoration: none;
+}
+
+.masthead nav ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+	list-style: none;
+	padding: 0;
+}
+
+.masthead nav a {
+	text-decoration: none;
+	font-weight: 500;
+}
+
+.masthead nav a:hover,
+.masthead .name a:hover {
+	text-decoration: underline;
+	text-decoration-thickness: 0.12em;
+}
+
+/* ---------- Shared pieces ---------- */
+
+.wrap {
+	padding-inline: var(--gutter);
+}
+
+.measure {
+	max-width: 33em; /* about 70 characters */
+}
+
+/* The line: one size everywhere it appears on the site. */
+.line {
+	font-family: var(--font);
+	font-size: var(--size-line);
+	font-weight: 600;
+	line-height: 1.05;
+	letter-spacing: -0.022em;
+	max-width: 15.5em;
+	text-wrap: balance;
+}
+
+.line a {
+	text-decoration: none;
+	/* a highlighter stroke that is drawn on hover and focus */
+	background-image: linear-gradient(var(--mark), var(--mark));
+	background-repeat: no-repeat;
+	background-size: 0% 90%;
+	background-position: 0 100%;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+	transition: background-size 0.25s ease-out, color 0.1s;
+	}
+
+.line a:hover,
+.line a:focus-visible {
+	background-size: 100% 90%;
+	color: var(--on-mark);
+}
+
+.from {
+	margin-top: 1.15rem;
+	font-family: var(--font);
+	font-size: var(--size-small);
+	line-height: 1.35;
+	color: var(--quiet);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 0.9rem;
+}
+
+.from cite {
+	font-style: normal;
+	font-size: var(--size-mid);
+	font-weight: 600;
+	letter-spacing: -0.012em;
+	color: var(--ink);
+}
+
+.kicker {
+	font-family: var(--font);
+	font-size: var(--size-small);
+	font-weight: 700;
+	line-height: 1.4;
+}
+
+/* The one large area of color on a page. */
+.band {
+	background: var(--mark);
+	color: var(--on-mark);
+	padding: clamp(2.5rem, 6vw, 5rem) var(--gutter) clamp(2.25rem, 5vw, 4rem);
+}
+
+.band .from,
+.band .from cite {
+	color: var(--on-mark);
+}
+
+.band .line a {
+	background-image: none;
+}
+
+.band .line a:hover,
+.band .line a:focus-visible {
+	text-decoration: underline;
+	text-decoration-thickness: 0.07em;
+	text-underline-offset: 0.12em;
+}
+
+/* ---------- Home ---------- */
+
+.hello {
+	padding-top: clamp(1.5rem, 4vw, 3.5rem);
+	padding-bottom: clamp(3rem, 7vw, 6rem);
+}
+
+.hello p + p {
+	margin-top: 0.9em;
+}
+
+.statements {
+	list-style: none;
+	padding: 0;
+}
+
+.statements > li {
+	padding: clamp(2.5rem, 5.5vw, 4.75rem) var(--gutter) 0;
+}
+
+.statements > li.band {
+	padding-bottom: clamp(2.25rem, 5vw, 4rem);
+	padding-top: clamp(2.5rem, 6vw, 5rem);
+}
+
+.statements > li.band + li {
+	padding-top: clamp(3rem, 6.5vw, 5.5rem);
+}
+
+.plain {
+	padding-top: clamp(5rem, 11vw, 10rem);
+}
+
+.plain > .kicker {
+	margin-bottom: 0.35rem;
+}
+
+.projects {
+	list-style: none;
+	padding: 0;
+	margin-top: 2rem;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+	gap: 2.25rem clamp(2rem, 5vw, 5rem);
+	max-width: 62rem;
+}
+
+.projects :is(h2, h3) {
+	font-family: var(--font);
+	font-size: var(--size-mid);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.012em;
+}
+
+.projects p {
+	margin-top: 0.4rem;
+	max-width: 30em;
+}
+
+.quiet {
+	color: var(--quiet);
+}
+
+.colophon {
+	margin-top: clamp(5rem, 10vw, 9rem);
+	padding: 1.5rem var(--gutter) 2.5rem;
+	border-top: 1px solid var(--rule);
+	font-family: var(--font);
+	font-size: var(--size-small);
+	color: var(--quiet);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 1.5rem;
+	justify-content: space-between;
+}
+
+.colophon a {
+	color: var(--ink);
+}
+
+/* ---------- Essay ---------- */
+
+.essay-head h1 {
+	margin-top: clamp(1.75rem, 4vw, 3rem);
+	font-family: var(--font);
+	font-size: var(--size-mid);
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.012em;
+}
+
+.essay-head .dek {
+	font-family: var(--font);
+	font-size: var(--size-small);
+	line-height: 1.45;
+	margin-top: 0.2rem;
+}
+
+.essay-head .find {
+	margin-top: 1.1rem;
+	font-weight: 600;
+}
+
+.prose {
+	padding-top: clamp(2.25rem, 5vw, 4rem);
+}
+
+.prose p + p {
+	margin-top: 1.05em;
+}
+
+.prose h2 {
+	font-family: var(--font);
+	font-size: var(--size-mid);
+	font-weight: 700;
+	line-height: 1.2;
+	letter-spacing: -0.012em;
+	margin-top: 2.6em;
+	margin-bottom: 0.55em;
+}
+
+.prose h2:first-child {
+	margin-top: 0;
+}
+
+.prose h2 + p {
+	margin-top: 0;
+}
+
+/* The line, in place. Quiet unless you arrived looking for it. */
+mark {
+	background: var(--mark-soft);
+	color: inherit;
+	padding: 0.12em 0.08em;
+	margin: 0 -0.08em;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+	scroll-margin-top: 35vh;
+}
+
+mark:target {
+	background: var(--mark);
+	color: var(--on-mark);
+}
+
+.signoff {
+	margin-top: 3rem;
+	font-family: var(--font);
+	font-size: var(--size-small);
+	color: var(--quiet);
+}
+
+.signoff a {
+	color: var(--ink);
+}
+
+.next {
+	padding-top: clamp(4.5rem, 9vw, 8rem);
+}
+
+.next .kicker {
+	margin-bottom: 1rem;
+}
+
+
+.prose ul,
+.prose ol {
+	margin-top: 1.05em;
+	padding-left: 1.2em;
+}
+
+.prose li + li {
+	margin-top: 0.4em;
+}
+
+.prose ul + p,
+.prose ol + p,
+.prose blockquote + p,
+.prose p + blockquote {
+	margin-top: 1.05em;
+}
+
+.prose blockquote {
+	margin: 0;
+	padding-left: 1.2em;
+	border-left: 3px solid var(--mark);
+}
+
+.prose hr {
+	margin: 2.6em 0;
+	border: 0;
+	border-top: 1px solid var(--rule);
+}
+
+.prose img,
+.note img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin-top: 1.6em;
+}
+
+/* Long links and addresses must not widen a phone page. */
+.prose,
+.note {
+	overflow-wrap: break-word;
+}
+
+code {
+	font-size: 0.88em;
+}
+
+/* ---------- Notes ---------- */
+
+/* Breathing room when a note sits right above the band. */
+.statements > li:not(.band):has(+ .band) {
+	padding-bottom: clamp(2.5rem, 5.5vw, 4.75rem);
+}
+
+/* A note is only its own words and a date, in reading size, so it never competes with a line. */
+.note p + p {
+	margin-top: 0.9em;
+}
+
+.kicker + .note {
+	margin-top: 0.8rem;
+}
+
+.note .when {
+	margin-top: 0.7rem;
+	font-family: var(--font);
+	font-size: var(--size-small);
+	line-height: 1.35;
+	color: var(--quiet);
+}
+
+.draft {
+	color: var(--ink);
+	font-weight: 700;
+}
+
+/* ---------- Simple pages ---------- */
+
+.page {
+	padding-top: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.page > .measure p + p {
+	margin-top: 0.9em;
+}
+
+.page .line + p,
+.page .line + .measure {
+	margin-top: 1.5rem;
+}
+
+/* The full list on /thoughts */
+.index {
+	list-style: none;
+	padding: 0;
+	margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.index > li {
+	display: grid;
+	grid-template-columns: 11rem minmax(0, 33em);
+	gap: 0.2rem 2rem;
+	align-items: baseline;
+}
+
+.index > li + li {
+	margin-top: 2.5rem;
+}
+
+.index time {
+	font-family: var(--font);
+	font-size: var(--size-small);
+	color: var(--quiet);
+}
+
+.index h2 {
+	font-family: var(--font);
+	font-size: var(--size-mid);
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: -0.012em;
+}
+
+.index h2 + p {
+	margin-top: 0.3rem;
+}
+
+/* ---------- Tools ---------- */
+
+.tool {
+	max-width: calc(46rem + 2 * var(--gutter));
+	font-size: var(--size-small);
+}
+
+.tool > h1 {
+	margin-bottom: 1.5rem;
+}
+
+.tool p + p {
+	margin-top: 0.9em;
+}
+
+.tool button,
+.tool input,
+.tool select {
+	font-family: var(--font);
+	color: var(--ink);
+	background: var(--ground);
+	border: 1px solid var(--quiet);
+	border-radius: 3px;
+}
+
+.tool button {
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.tool button:hover {
+	border-color: var(--ink);
+	box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.tool button.primary {
+	background: var(--mark);
+	border-color: var(--mark);
+	color: var(--on-mark);
+}
+
+.tool button.primary:hover {
+	border-color: var(--ink);
+}
+
+.tool button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.muted {
+	color: var(--quiet);
+}
+
+[hidden] {
+	display: none !important;
+}
+
+@media (max-width: 40rem) {
+	.index > li {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 30rem) {
+	:root {
+		--size-body: 1.1875rem;
+		--size-mid: 1.3125rem;
+	}
+
+	/* Keeps all four links on one row at 360px. */
+	.masthead nav ul {
+		column-gap: 1.1rem;
+	}
+}

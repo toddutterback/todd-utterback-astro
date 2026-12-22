@@ -1,90 +1,71 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import Painting from '../../components/Painting.astro';
+import Statement from '../../components/Statement.astro';
+import { curl, essays, formatDate, lineOf } from '../../lib/thoughts';
 import { SITE } from '../../site';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('thoughts', ({ data }) => !data.draft);
-	return posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+	const all = await essays();
+	return all.map((essay, i) => ({
+		params: { slug: essay.slug },
+		// The next one he wrote; the newest essay points back to the one before it.
+		props: { essay, newer: all[i - 1], older: all[i + 1] },
+	}));
 }
 
-const { post } = Astro.props;
-const { Content } = await post.render();
+const { essay, newer, older } = Astro.props;
+const { title, description, line, publishedAt, draft } = essay.data;
+// markLine.ts marks the line where it appears. If it didn't, the two have drifted apart.
+if (line && !essay.rendered?.html.includes('id="line"'))
+	throw new Error(`The \`line\` for "${essay.slug}" isn't in its text. Copy the sentence exactly: "${line}"`);
+const { Content } = await essay.render();
+const date = formatDate(publishedAt);
+const more = newer ?? older;
 ---
 
 <Layout
-	title={`${post.data.title} — ${SITE.name}`}
-	description={post.data.description ?? SITE.description}
+	title={curl(title)}
+	description={description ? curl(description) : undefined}
+	card={`/og/${essay.slug}.png`}
+	type="article"
+	publishedAt={publishedAt}
+	skipTo={{ id: 'text', label: 'Skip to the essay' }}
 >
-	<article class="prose">
-		<p class="back"><a href="/thoughts">← Thoughts</a></p>
-		<Painting painting={post.slug} height="200px" virtualWidth={380} step={4} tilt="0.4deg" />
-		<h1>{post.data.title}</h1>
-		{post.data.description ? <p class="subtitle">{post.data.description}</p> : null}
-		<Content />
+	<article>
+		<header class="band essay-head">
+			{line && <p class="line">{lineOf(essay)}</p>}
+			<h1 class:list={{ line: !line }}>{curl(title)}</h1>
+			<p class="dek">
+				{draft && <strong>Draft · </strong>}
+				{description && `${curl(description)} · `}<time datetime={publishedAt.toISOString().slice(0, 10)}>{date}</time>
+			</p>
+			{line && <p class="dek find"><a href="#line">Find this line in the essay</a></p>}
+		</header>
+		<div class="wrap prose" id="text">
+			<div class="measure">
+				<Content />
+				<p class="signoff">{SITE.name} · {date} · <a href={SITE.linkedin}>LinkedIn</a></p>
+			</div>
+		</div>
 	</article>
+
+	{
+		more && (
+			<nav class="wrap next" aria-label="More essays">
+				<p class="kicker">{newer ? 'Next' : 'Before this'}</p>
+				<Statement essay={more} as="p" />
+			</nav>
+		)
+	}
 </Layout>
 
 <style>
-	.back {
-		margin-bottom: 1.5rem;
-	}
-
-	.back a {
-		text-decoration: none;
-		color: var(--muted);
-		font-weight: 700;
-	}
-
-	.back a:hover {
-		text-decoration: underline;
-		color: var(--text);
-	}
-
-	.subtitle {
-		color: var(--muted);
-		margin-top: -0.25rem;
-	}
-
-	.prose {
-		max-width: 70ch;
-	}
-
-	.prose :global(ul),
-	.prose :global(ol) {
-		padding-left: 1.2rem;
-	}
-
-	.prose :global(li) {
-		margin: 0.25rem 0;
-	}
-
-	.prose :global(hr) {
-		border: 0;
-		height: 6px;
-		margin: 2.25rem auto;
-		width: 5rem;
-		background:
-			radial-gradient(circle, var(--sea) 2.2px, transparent 2.7px) 0 0 / 12px 6px repeat-x,
-			radial-gradient(circle, var(--mist) 2.2px, transparent 2.7px) 6px 0 / 12px 6px repeat-x;
-	}
-
-	.prose :global(blockquote) {
-		margin: 1.75rem 0;
-		padding: 0.9rem 1.1rem 0.9rem 1.6rem;
-		border-radius: 0 14px 14px 0;
-		color: var(--muted);
-		font-style: italic;
-		/* A column of dabs instead of a rule. */
-		background:
-			radial-gradient(circle, var(--sea) 2px, transparent 2.5px) 0 3px / 8px 8px repeat-y,
-			radial-gradient(circle, var(--mist) 1.7px, transparent 2.2px) 3px 7px / 8px 10px repeat-y,
-			rgba(255, 250, 240, 0.7);
-	}
-
-	.prose :global(blockquote p:last-child) {
-		margin-bottom: 0;
+	/* An essay with no line shows its title at the size the line would have been. */
+	.essay-head h1.line {
+		margin-top: 0;
+		font-size: var(--size-line);
+		font-weight: 600;
+		line-height: 1.05;
+		letter-spacing: -0.022em;
 	}
 </style>
-

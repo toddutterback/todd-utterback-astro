@@ -1,11 +1,12 @@
 ---
 title: Mend and Make Do
 description: Using what we already know with new agentic tooling
+line: "When you understand a system completely, you can fix it."
 publishedAt: 2026-05-11
 draft: false
 ---
 
-I just finished reading [Maintenance of Everything: Part One](https://www.goodreads.com/book/show/215581569-maintenance-of-everything) by Stewart Brand. It's a great book. It leaned on a lot of ideas from books I already love like [Shop Class as Soul Craft](https://www.goodreads.com/book/show/6261332-shop-class-as-soulcraft) and [Zen and the Art of Motorcyle Maintenance](https://www.goodreads.com/book/show/629.Zen_and_the_Art_of_Motorcycle_Maintenance). Something a little bit different about his book is that he's been writing it in public for the last few years at [Books in Progress]((https://books.worksinprogress.co/book/maintenance-of-everything/addenda/page/introduction)). I've been following along there, and happily snagged the audiobook and printed book when they came out in January of this year. 
+I just finished reading [Maintenance of Everything: Part One](https://www.goodreads.com/book/show/215581569-maintenance-of-everything) by Stewart Brand. It's a great book. It leaned on a lot of ideas from books I already love like [Shop Class as Soul Craft](https://www.goodreads.com/book/show/6261332-shop-class-as-soulcraft) and [Zen and the Art of Motorcyle Maintenance](https://www.goodreads.com/book/show/629.Zen_and_the_Art_of_Motorcycle_Maintenance). Something a little bit different about his book is that he's been writing it in public for the last few years at [Books in Progress](https://books.worksinprogress.co/book/maintenance-of-everything/addenda/page/introduction). I've been following along there, and happily snagged the audiobook and printed book when they came out in January of this year. 
 
 ## The Maintenance Race
 
